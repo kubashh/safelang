@@ -1,0 +1,7 @@
+// hello!
+
+fn main() void {
+    // print hello
+    print("Hello commants!");
+}
+// another commant

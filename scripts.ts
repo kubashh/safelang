@@ -1,20 +1,28 @@
 switch (process.argv[2]) {
   case `dev`:
-    console.log(`Dev`);
+    await dev();
     break;
   case `build`:
-    await Bun.$`bun check src`;
-    await Bun.$`bun fmt src package.json`;
-    await Bun.$`bun lint src`;
-    await Bun.build({
-      entrypoints: [`src/safelang.ts`],
-      outdir: `.`,
-      minify: true,
-      target: `node`,
-    });
+    await build();
     break;
   default:
-    throw new Error(
-      `script "${process.argv[1]}" doesn't exists! try dev or build`,
-    );
+    throw new Error(`script "${process.argv[1]}" doesn't exists! try dev or build`);
+}
+
+async function dev(): Promise<void> {
+  await Bun.spawn({
+    cmd: [`bun`, `src/safelang.ts`, `examples/main.safe`],
+    stdout: `inherit`,
+    stderr: `inherit`,
+    stdin: `inherit`,
+  }).exited;
+}
+
+async function build(): Promise<void> {
+  await Bun.build({
+    entrypoints: [`src/safelang.ts`],
+    outdir: `.`,
+    minify: true,
+    target: `node`,
+  });
 }

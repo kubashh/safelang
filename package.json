@@ -7,11 +7,14 @@
     "./safelang.js"
   ],
   "scripts": {
-    "dev": "bun scripts.ts",
+    "dev": "bun fmt && bun check && bun lint && bun scripts.ts dev",
     "build": "bun scripts.ts build"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
     "typescript": "^7.1.2"
+  },
+  "prettier": {
+    "printWidth": 108
   }
 }
