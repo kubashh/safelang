@@ -1,0 +1,11 @@
+[fmt]
+sortPackageJson = true
+printWidth = 108
+
+[lint]
+typeAware = true
+plugins = []
+
+[lint.rules]
+# "no-console" = "warn"
+"eqeqeq" = ["error", "smart"]
