@@ -11,7 +11,7 @@ async function main(): Promise<void> {
 
   const fileStr = await readFile(mainArg);
 
-  const tokens: Token[] = Lexer.tokenize(fileStr);
+  const tokens: Token[] = Lexer.tokenize(fileStr, mainArg);
 
   console.log();
   console.log(fileStr);
