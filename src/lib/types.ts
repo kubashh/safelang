@@ -1,7 +1,7 @@
 export type Token = {
-  start: number;
   value: string;
   type: TokenType;
+  start: number;
 };
 
-type TokenType = `keyword` | `identifier` | `punktator` | `literalString` | `literalNumber` | `literalBool`;
+type TokenType = `keyword` | `identifier` | `punktator` | `literalString` | `literalNumber`;

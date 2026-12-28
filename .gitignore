@@ -5,3 +5,6 @@
 # output
 /dist
 /safelang.js
+/safelang-linux-x86_64
+/safelang-macos-aarch64
+/safelang-windows-x86_64.exe

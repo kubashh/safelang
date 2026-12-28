@@ -1,6 +1,7 @@
 import type { Token } from "./lib/types";
 import { errExit } from "./lib/util";
 import { Lexer } from "./Lexer";
+import { Parser } from "./Parser";
 
 async function main(): Promise<void> {
   const [mainArg] = process.argv.slice(2);
@@ -13,11 +14,12 @@ async function main(): Promise<void> {
 
   const tokens: Token[] = Lexer.tokenize(fileStr, mainArg);
 
+  const ast = Parser.parse(tokens);
+
   console.log();
   console.log(fileStr);
   console.log(tokens);
-
-  console.log(`Hello SafeLang!`);
+  console.log(ast);
 }
 
 async function readFile(path: string): Promise<string> {

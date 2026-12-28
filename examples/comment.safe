@@ -2,6 +2,6 @@
 
 fn main() void {
     // print hello
-    print("Hello commants!");
+    print('Hello commants!');
 }
 // another commant
