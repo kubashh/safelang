@@ -133,12 +133,12 @@ export class Parser {
     this.i += 1;
 
     // return type
-    if (this.peek().type !== `identifier` && this.peek().type !== `keyword`)
+    if (this.peek().type !== `identifier` && this.peek().type !== `keyword` && this.peek().value !== `{`)
       this.err(this.i, `expected return type found ${this.peek().type}`);
     if (this.peek().type === `keyword` && !types.includes(this.peek().value))
       this.err(this.i, `expected type found keyword`);
-    const retType: string = this.peek().value;
-    this.i += 1;
+    const retType: string = this.peek().value !== `{` ? this.peek().value : `void`;
+    if (retType !== `void`) this.i += 1;
 
     const block: ASTNode[] = this.parseBlock();
 

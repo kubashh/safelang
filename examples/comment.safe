@@ -1,6 +1,6 @@
 // hello!
 
-fn main() void {
+fn main() {
     // print hello
     print('Hello commants!');
 }
