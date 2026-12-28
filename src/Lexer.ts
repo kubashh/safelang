@@ -3,8 +3,8 @@ import { keywords, punktators, RED, RESET } from "./lib/consts";
 import { pathWithLineAndIndex } from "./lib/util";
 
 export class Lexer {
-  static tokenize(code: string, path: string): Token[] {
-    const lexer = new Lexer(code, path);
+  static tokenize(path: string, code: string): Token[] {
+    const lexer = new Lexer(path, code);
 
     const tokens: Token[] = [];
     let token: Token | null | undefined;
@@ -14,13 +14,13 @@ export class Lexer {
     return tokens;
   }
 
-  code: string;
   path: string;
+  code: string;
   i: number = 0;
 
-  constructor(code: string, path: string) {
-    this.code = code;
+  constructor(path: string, code: string) {
     this.path = path;
+    this.code = code;
   }
 
   next(): Token | null {
