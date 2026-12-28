@@ -44,19 +44,7 @@ export class Lexer {
       return this.next();
     }
 
-    // punktator
-    if (punktators.includes(current)) {
-      const value = current;
-      this.i += 1;
-
-      return {
-        type: `punktator`,
-        value: value,
-        start: start,
-      };
-    }
-
-    // number
+    // number, is before punktatkor. nevative number is '-2' (no space) and all operations are with space like '2 - 2'
     if (/[0-9-]/.test(current)) {
       // skip sign
       if (current === `-`) this.i += 1;
@@ -72,6 +60,18 @@ export class Lexer {
       return {
         type: `literalNumber`,
         value: this.code.slice(start, this.i),
+        start: start,
+      };
+    }
+
+    // punktator
+    if (punktators.includes(current)) {
+      const value = current;
+      this.i += 1;
+
+      return {
+        type: `punktator`,
+        value: value,
         start: start,
       };
     }

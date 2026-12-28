@@ -1,6 +1,6 @@
 pub var g: string = 'fsd';
 var b: bool = false;
 
-pub fn main() void {
+pub fn main() null {
     print('That\'s SafeLang!', 20, -3.14, 0x12, -0b110, true, false);
 }

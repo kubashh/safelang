@@ -19,7 +19,6 @@ async function main(): Promise<void> {
 
   console.log();
   console.log(fileStr);
-  // console.log(tokens);
   console.log(ast);
 }
 

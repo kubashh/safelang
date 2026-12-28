@@ -1,4 +1,15 @@
-import { type ASTDecl, type ASTFile, type ASTVarDecl, type Token, type VarType } from "./lib/types";
+import {
+  type ASTBlock,
+  type ASTCall,
+  type ASTDecl,
+  type ASTFile,
+  type ASTFnArg,
+  type ASTFnDecl,
+  type ASTNode,
+  type ASTVarDecl,
+  type Token,
+  type VarType,
+} from "./lib/types";
 import { RED, RESET, types } from "./lib/consts";
 import { pathWithLineAndIndex } from "./lib/util";
 
@@ -21,10 +32,9 @@ export class Parser {
 
   parseASTFile(): ASTFile {
     const declarations: ASTDecl[] = [];
-    // while (this.tokens[this.i]) {
-    declarations.push(this.parseDecl());
-    declarations.push(this.parseDecl());
-    // }
+    while (this.tokens[this.i]) {
+      declarations.push(this.parseDecl());
+    }
 
     return {
       type: `astFile`,
@@ -32,14 +42,6 @@ export class Parser {
       declarations: declarations,
     };
   }
-
-  // parse(): ASTNode {
-  //   const current: Token = this.peek();
-
-  //   console.log(current);
-
-  //   this.err(0, `unexpected token of type:`, current.type);
-  // }
 
   parseDecl(): ASTDecl {
     let isPub: boolean = false;
@@ -51,7 +53,7 @@ export class Parser {
 
     switch (this.peek().value) {
       case `fn`: {
-        break;
+        return this.parseFn(isPub);
       }
       case `var`: {
         return this.parseVar(isPub);
@@ -60,14 +62,6 @@ export class Parser {
         this.err(this.i, `expected 'var' or 'fn' keyword`);
       }
     }
-
-    return {
-      type: `varDeclaration`,
-      name: ``,
-      varType: `string`,
-      initValue: ``,
-      isPub: isPub,
-    };
   }
 
   parseVar(isPub: boolean): ASTVarDecl {
@@ -113,6 +107,112 @@ export class Parser {
       initValue: initValue,
       isPub: isPub,
     };
+  }
+
+  parseFn(isPub: boolean): ASTFnDecl {
+    this.i += 1; // skip fn keyword
+
+    if (this.peek().type !== `identifier`)
+      this.err(this.i, `expected identifier found ${this.peek().type}`);
+    const name = this.peek().value;
+    this.i += 1;
+
+    if (this.peek().value !== `(`) this.err(this.i, `expected '(' found ${this.peek().value}`);
+    this.i += 1;
+
+    const args: ASTFnArg[] = [];
+
+    // args
+    while (this.peek().value !== `)`) {
+      // arg: type, arg2, type
+      if (this.peek().type !== `identifier`)
+        this.err(this.i, `expected identifier found ${this.peek().type}`);
+    }
+
+    if (this.peek().value !== `)`) this.err(this.i, `expected ')' found ${this.peek().value}`);
+    this.i += 1;
+
+    // return type
+    if (this.peek().type !== `identifier` && this.peek().type !== `keyword`)
+      this.err(this.i, `expected return type found ${this.peek().type}`);
+    if (this.peek().type === `keyword` && !types.includes(this.peek().value))
+      this.err(this.i, `expected type found keyword`);
+    const retType: string = this.peek().value;
+    this.i += 1;
+
+    const block: ASTNode[] = this.parseBlock();
+
+    return {
+      type: `fnDeclaration`,
+      name: name,
+      args: args,
+      retType: retType,
+      block: block,
+      isPub: isPub,
+    };
+  }
+
+  parseBlock(): ASTBlock {
+    if (this.peek().value !== `{`) this.err(this.i, `expected '{' found ${this.peek().value}`);
+    this.i += 1;
+
+    const block: ASTBlock = [];
+
+    while (this.peek().value !== `}`) {
+      if (this.peek().type !== `identifier` && this.peek().type !== `keyword`)
+        this.err(this.i, `expected identifier or keyword found ${this.peek().type}`);
+
+      // call or assign
+      if (this.peek().type === `identifier`) {
+        // call
+        if (this.peek(1).value === `(`) {
+          block.push(this.parseCall());
+        }
+      }
+    }
+
+    this.i += 1; // skip '}'
+
+    return block;
+  }
+
+  parseCall(): ASTCall {
+    const call: ASTCall = {
+      type: `call`,
+      name: [this.peek().value],
+      args: [],
+    };
+
+    this.i += 1; // skip identifier
+    this.i += 1; // skip '('
+
+    loop: while (this.peek()) {
+      if (
+        (this.peek().type === `keyword` && ![`false`, `true`].includes(this.peek().value)) ||
+        this.peek().type === `punktator`
+      )
+        this.err(this.i, `expected identifier or literal found ${this.peek().type} ${this.peek().value}`);
+      call.args.push(this.peek());
+      this.i += 1;
+      switch (this.peek().value) {
+        case `,`: {
+          this.i += 1;
+          continue;
+        }
+        case `)`: {
+          this.i += 1;
+          break loop;
+        }
+        default: {
+          this.err(this.i, `expected ',' or ')' found ${this.peek().value}`);
+        }
+      }
+    }
+
+    if (this.peek().value !== `;`) this.err(this.i, `expected ':' found ${this.peek().value}`);
+    this.i += 1;
+
+    return call;
   }
 
   peek(n: number = 0): Token {

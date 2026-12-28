@@ -1,7 +1,7 @@
 export const RESET: string = `\x1b[0m`;
 export const RED: string = `\x1b[31m`;
 
-export const types: string[] = [`void`, `bool`];
+export const types: string[] = [`null`, `bool`, `number`, `string`];
 
 export const keywords: string[] = [
   // variables
@@ -12,8 +12,6 @@ export const keywords: string[] = [
   `import`,
   // types
   ...types,
-  // considering number types
-  `string`,
   // statements
   `if`,
   `else`,
