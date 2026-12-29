@@ -6,7 +6,7 @@ import { pathWithLineAndIndex } from "./lib/util";
 
 type TokenEOF = {
   value: string;
-  type: `eof`;
+  kind: `eof`;
   start: number;
 };
 
@@ -27,7 +27,7 @@ export class Lexer {
 
   tokenize(): Token[] {
     const tokens: Token[] = [];
-    for (let token: Token | TokenEOF; (token = this.next()).type !== `eof`;) {
+    for (let token: Token | TokenEOF; (token = this.next()).kind !== `eof`;) {
       tokens.push(token);
     }
     return tokens;
@@ -41,7 +41,7 @@ export class Lexer {
     if (!current)
       return {
         value: ``,
-        type: `eof`,
+        kind: `eof`,
         start: this.i,
       };
 
@@ -73,7 +73,7 @@ export class Lexer {
       }
 
       return {
-        type: `literalNumber`,
+        kind: `literalNumber`,
         value: this.code.slice(start, this.i),
         start: start,
       };
@@ -85,7 +85,7 @@ export class Lexer {
       this.i += 1;
 
       return {
-        type: `punktator`,
+        kind: `punktator`,
         value: value,
         start: start,
       };
@@ -101,7 +101,7 @@ export class Lexer {
       this.i += 1;
 
       return {
-        type: `literalString`,
+        kind: `literalString`,
         value: this.code.slice(start + 1, this.i - 1),
         start: start,
       };
@@ -120,7 +120,7 @@ export class Lexer {
       const value = this.code.slice(start, this.i);
 
       return {
-        type: keywords.includes(value) ? `keyword` : `identifier`,
+        kind: keywords.includes(value) ? `keyword` : `identifier`,
         value: value,
         start: start,
       };

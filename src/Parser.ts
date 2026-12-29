@@ -9,6 +9,7 @@ import type {
   ASTFnDecl,
   ASTNode,
   ASTVarDecl,
+  Literal,
   Token,
   VarType,
 } from "./lib/types";
@@ -34,13 +35,17 @@ export class Parser {
 
   parseASTFile(): ASTFile {
     const declarations: ASTDecl[] = [];
+    let mainFn: ASTFnDecl | null = null;
     while (this.tokens[this.i]) {
-      declarations.push(this.parseDecl());
+      const decl: ASTDecl = this.parseDecl();
+      if (decl.kind === `fnDeclaration` && decl.name === `main`) mainFn = decl;
+      else declarations.push(decl);
     }
 
     return {
-      type: `astFile`,
+      kind: `astFile`,
       path: this.path,
+      mainFn: mainFn,
       declarations: declarations,
     };
   }
@@ -69,8 +74,8 @@ export class Parser {
   parseVar(isPub: boolean): ASTVarDecl {
     this.i += 1; // skip var keyword
 
-    if (this.peek().type !== `identifier`)
-      this.err(this.i, `expected identifier found ${this.peek().type}`);
+    if (this.peek().kind !== `identifier`)
+      this.err(this.i, `expected identifier found ${this.peek().kind}`);
 
     const name: string = this.peek().value;
     this.i += 1;
@@ -79,43 +84,73 @@ export class Parser {
     this.i += 1;
 
     if (
-      this.peek().type !== `keyword` &&
+      this.peek().kind !== `keyword` &&
       !types.includes(this.peek().value) &&
-      this.peek().type !== `identifier`
+      this.peek().kind !== `identifier`
     )
-      this.err(this.i, `expected type found ${this.peek().type}`);
-    const varType: VarType = this.peek().value === `string` ? `string` : `bool`;
+      this.err(this.i, `expected type found ${this.peek().kind}`);
+    const varType: VarType | `string` =
+      this.peek().value === `string` ? `string` : this.peek().value === `number` ? `number` : `bool`;
     this.i += 1;
 
     if (this.peek().value !== `=`) this.err(this.i, `expected '=' found ${this.peek().value}`);
     this.i += 1;
 
     if (
-      this.peek().type !== `literalString` &&
       this.peek().value !== `false` &&
-      this.peek().value !== `true`
+      this.peek().value !== `true` &&
+      this.peek().kind !== `literalNumber` &&
+      this.peek().kind !== `literalString`
     )
       this.err(this.i, `expected literal found ${this.peek().value}`);
-    const initValue: Token = this.peek();
+    const literal = this.parseLiteral(this.peek());
     this.i += 1;
 
     if (this.peek().value !== `;`) this.err(this.i, `expected ';'`);
     this.i += 1;
 
+    if (varType === `string`) {
+      return {
+        kind: `varDeclaration`,
+        name: name,
+        varType: `string`,
+        initValue: literal.value,
+        isPub: isPub,
+        // isTemplate: false,
+      };
+    }
+
     return {
-      type: `varDeclaration`,
+      kind: `varDeclaration`,
       name: name,
       varType: varType,
-      initValue: initValue,
+      initValue: literal.value,
       isPub: isPub,
+    };
+  }
+
+  parseLiteral(token: Token): Literal {
+    const litType: VarType | `string` =
+      token.kind === `literalString` ? `string` : token.kind === `literalNumber` ? `number` : `bool`;
+
+    const template: Token[] = [];
+    if (litType === `string`) {
+      // TODO parse string literal
+      console.log(token.value);
+    }
+
+    return {
+      type: litType,
+      value: token,
+      template: template,
     };
   }
 
   parseFn(isPub: boolean): ASTFnDecl {
     this.i += 1; // skip fn keyword
 
-    if (this.peek().type !== `identifier`)
-      this.err(this.i, `expected identifier found ${this.peek().type}`);
+    if (this.peek().kind !== `identifier`)
+      this.err(this.i, `expected identifier found ${this.peek().kind}`);
     const name = this.peek().value;
     this.i += 1;
 
@@ -127,17 +162,17 @@ export class Parser {
     // args
     while (this.peek().value !== `)`) {
       // arg: type, arg2, type
-      if (this.peek().type !== `identifier`)
-        this.err(this.i, `expected identifier found ${this.peek().type}`);
+      if (this.peek().kind !== `identifier`)
+        this.err(this.i, `expected identifier found ${this.peek().kind}`);
     }
 
     if (this.peek().value !== `)`) this.err(this.i, `expected ')' found ${this.peek().value}`);
     this.i += 1;
 
     // return type
-    if (this.peek().type !== `identifier` && this.peek().type !== `keyword` && this.peek().value !== `{`)
-      this.err(this.i, `expected return type found ${this.peek().type}`);
-    if (this.peek().type === `keyword` && !types.includes(this.peek().value))
+    if (this.peek().kind !== `identifier` && this.peek().kind !== `keyword` && this.peek().value !== `{`)
+      this.err(this.i, `expected return type found ${this.peek().kind}`);
+    if (this.peek().kind === `keyword` && !types.includes(this.peek().value))
       this.err(this.i, `expected type found keyword`);
     const retType: string = this.peek().value !== `{` ? this.peek().value : `void`;
     if (retType !== `void`) this.i += 1;
@@ -145,7 +180,7 @@ export class Parser {
     const block: ASTNode[] = this.parseBlock();
 
     return {
-      type: `fnDeclaration`,
+      kind: `fnDeclaration`,
       name: name,
       args: args,
       retType: retType,
@@ -161,11 +196,11 @@ export class Parser {
     const block: ASTBlock = [];
 
     while (this.peek().value !== `}`) {
-      if (this.peek().type !== `identifier` && this.peek().type !== `keyword`)
-        this.err(this.i, `expected identifier or keyword found ${this.peek().type}`);
+      if (this.peek().kind !== `identifier` && this.peek().kind !== `keyword`)
+        this.err(this.i, `expected identifier or keyword found ${this.peek().kind}`);
 
       // call or assign
-      if (this.peek().type === `identifier`) {
+      if (this.peek().kind === `identifier`) {
         // call
         if (this.peek(1).value === `(`) {
           block.push(this.parseCall());
@@ -180,7 +215,7 @@ export class Parser {
 
   parseCall(): ASTCall {
     const call: ASTCall = {
-      type: `call`,
+      kind: `call`,
       name: [this.peek().value],
       args: [],
     };
@@ -190,10 +225,10 @@ export class Parser {
 
     loop: for (;;) {
       if (
-        (this.peek().type === `keyword` && ![`false`, `true`].includes(this.peek().value)) ||
-        this.peek().type === `punktator`
+        (this.peek().kind === `keyword` && ![`false`, `true`].includes(this.peek().value)) ||
+        this.peek().kind === `punktator`
       )
-        this.err(this.i, `expected identifier or literal found ${this.peek().type} ${this.peek().value}`);
+        this.err(this.i, `expected identifier or literal found ${this.peek().kind} ${this.peek().value}`);
       call.args.push(this.peek());
       this.i += 1;
       switch (this.peek().value) {

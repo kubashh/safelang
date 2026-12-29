@@ -6,7 +6,7 @@ import { errExit } from "./lib/util";
 export function codegenC(ast: ASTFile): string {
   const arr: string[] = [`#include<stdbool.h>\n`, `#include<stdio.h>\n`, `\n`];
   for (const node of ast.declarations) {
-    switch (node.type) {
+    switch (node.kind) {
       case `fnDeclaration`: {
         arr.push(genFunctionC(node));
         break;
@@ -16,6 +16,11 @@ export function codegenC(ast: ASTFile): string {
         break;
       }
     }
+  }
+
+  if (ast.mainFn) {
+    arr.push(`int main() `);
+    arr.push(genBlockC(ast.mainFn.block));
   }
 
   return arr.join(``);
@@ -39,7 +44,7 @@ function genBlockC(block: ASTBlock): string {
   const arr: string[] = [`{`, `\n`];
 
   for (const node of block) {
-    switch (node.type) {
+    switch (node.kind) {
       case "call": {
         arr.push(genCallC(node));
         break;
@@ -89,7 +94,7 @@ function getTypeC(varType: string): string {
 }
 
 function valueToC(node: Token): string {
-  switch (node.type) {
+  switch (node.kind) {
     case `literalNumber`: {
       const sign: `-` | `` = node.value.startsWith(`-`) ? `-` : ``;
       const num: string = sign === `-` ? node.value.slice(1) : node.value;

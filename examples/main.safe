@@ -1,4 +1,5 @@
 pub var g: string = 'fsd';
+var num: number = -3.14;
 var b: bool = false;
 
 pub fn main() {

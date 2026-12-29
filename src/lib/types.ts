@@ -1,15 +1,23 @@
-export type Token = {
-  value: string;
-  type: TokenType;
-  start: number;
-};
+export type Token =
+  | {
+      kind: TokenKind;
+      value: string;
+      start: number;
+    }
+  | {
+      kind: `literalString`;
+      value: string;
+      start: number;
+      // template: Token[];
+    };
 
-type TokenType = `keyword` | `identifier` | `punktator` | `literalString` | `literalNumber`;
+type TokenKind = `keyword` | `identifier` | `punktator` | `literalNumber`; // literalString declared above
 
 // file, like module
 export type ASTFile = {
-  type: `astFile`;
+  kind: `astFile`;
   path: string;
+  mainFn: ASTFnDecl | null;
   declarations: ASTDecl[];
   // api: string[]; // link to public declarations
 };
@@ -19,18 +27,33 @@ export type ASTNode = ASTVarDecl | ASTFnDecl | ASTCall;
 
 export type ASTDecl = ASTVarDecl | ASTFnDecl;
 
-export type ASTVarDecl = {
-  type: `varDeclaration`;
-  name: string;
-  varType: VarType;
-  initValue: Token;
-  isPub: boolean;
+export type ASTVarDecl =
+  | {
+      kind: `varDeclaration`;
+      name: string;
+      varType: VarType;
+      initValue: Token;
+      isPub: boolean;
+    }
+  | {
+      kind: `varDeclaration`;
+      name: string;
+      varType: `string`;
+      initValue: Token;
+      isPub: boolean;
+      // isTemplate: boolean;
+    };
+
+export type VarType = `bool` | `number`; // string is seperated
+
+export type Literal = {
+  type: VarType | `string`;
+  value: Token; // simple valie
+  template: Token[]; // for string templates
 };
 
-export type VarType = `bool` | `string`;
-
 export type ASTFnDecl = {
-  type: `fnDeclaration`;
+  kind: `fnDeclaration`;
   name: string;
   args: ASTFnArg[];
   retType: string;
@@ -44,7 +67,7 @@ export type ASTFnArg = {
 };
 
 export type ASTCall = {
-  type: `call`;
+  kind: `call`;
   name: string[];
   args: Token[];
 };
