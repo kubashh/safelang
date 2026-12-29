@@ -20,7 +20,6 @@ async function dev(): Promise<void> {
 
 async function build(): Promise<void> {
   await Bun.$`bun fmt src`;
-  await Bun.$`bun check src`;
   await Bun.$`bun lint src`;
 
   // build js

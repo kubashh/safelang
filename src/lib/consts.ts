@@ -16,6 +16,8 @@ export const keywords: string[] = [
   `if`,
   `else`,
   `switch`,
+  `or`,
+  `and`,
   // bool
   `true`,
   `false`,
@@ -40,4 +42,5 @@ export const punktators: string[] = [
   `-`,
   `*`,
   `/`,
+  `%`,
 ];

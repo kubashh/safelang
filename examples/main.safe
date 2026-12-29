@@ -2,5 +2,5 @@ pub var g: string = 'fsd';
 var b: bool = false;
 
 pub fn main() {
-    print('That\'s SafeLang!', 20, -3.14, 0x12, -0b110, true, false);
+    print('That\'s SafeLang! {20} {-3.14} {0x12} {-0b110} {true} {false}');
 }

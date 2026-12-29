@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev": "bun fmt && bun check && bun lint && bun scripts.ts dev",
+    "run": "clear && bun dev && zig cc .cache/file.c -o .cache/exe && .cache/exe",
     "build": "bun scripts.ts build"
   },
   "devDependencies": {

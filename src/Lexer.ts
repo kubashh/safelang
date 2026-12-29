@@ -1,17 +1,19 @@
-import { type Token } from "./lib/types";
+//! here is tokenization process
+
+import type { Token } from "./lib/types";
 import { keywords, punktators, RED, RESET } from "./lib/consts";
 import { pathWithLineAndIndex } from "./lib/util";
+
+type TokenEOF = {
+  value: string;
+  type: `eof`;
+  start: number;
+};
 
 export class Lexer {
   static tokenize(path: string, code: string): Token[] {
     const lexer = new Lexer(path, code);
-
-    const tokens: Token[] = [];
-    let token: Token | null | undefined;
-    while ((token = lexer.next())) {
-      tokens.push(token);
-    }
-    return tokens;
+    return lexer.tokenize();
   }
 
   path: string;
@@ -23,12 +25,25 @@ export class Lexer {
     this.code = code;
   }
 
-  next(): Token | null {
+  tokenize(): Token[] {
+    const tokens: Token[] = [];
+    for (let token: Token | TokenEOF; (token = this.next()).type !== `eof`;) {
+      tokens.push(token);
+    }
+    return tokens;
+  }
+
+  next(): Token | TokenEOF {
     const start: number = this.i;
 
     const current: string | undefined = this.code[this.i];
 
-    if (!current) return null;
+    if (!current)
+      return {
+        value: ``,
+        type: `eof`,
+        start: this.i,
+      };
 
     // whitespace
     if (/[\s\n]/.test(current)) {

@@ -1,14 +1,16 @@
-import {
-  type ASTBlock,
-  type ASTCall,
-  type ASTDecl,
-  type ASTFile,
-  type ASTFnArg,
-  type ASTFnDecl,
-  type ASTNode,
-  type ASTVarDecl,
-  type Token,
-  type VarType,
+//! parsing tokens into AST
+
+import type {
+  ASTBlock,
+  ASTCall,
+  ASTDecl,
+  ASTFile,
+  ASTFnArg,
+  ASTFnDecl,
+  ASTNode,
+  ASTVarDecl,
+  Token,
+  VarType,
 } from "./lib/types";
 import { RED, RESET, types } from "./lib/consts";
 import { pathWithLineAndIndex } from "./lib/util";
@@ -94,7 +96,7 @@ export class Parser {
       this.peek().value !== `true`
     )
       this.err(this.i, `expected literal found ${this.peek().value}`);
-    const initValue: string = this.peek().value;
+    const initValue: Token = this.peek();
     this.i += 1;
 
     if (this.peek().value !== `;`) this.err(this.i, `expected ';'`);
@@ -186,7 +188,7 @@ export class Parser {
     this.i += 1; // skip identifier
     this.i += 1; // skip '('
 
-    loop: while (this.peek()) {
+    loop: for (;;) {
       if (
         (this.peek().type === `keyword` && ![`false`, `true`].includes(this.peek().value)) ||
         this.peek().type === `punktator`

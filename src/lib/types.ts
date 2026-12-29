@@ -23,7 +23,7 @@ export type ASTVarDecl = {
   type: `varDeclaration`;
   name: string;
   varType: VarType;
-  initValue: string;
+  initValue: Token;
   isPub: boolean;
 };
 
